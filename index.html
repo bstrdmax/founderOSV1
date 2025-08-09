@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Founder OS</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Tailwind configuration -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              purple: '#6A0DAD',
+              'light-purple': '#E6E6FA',
+              gray: {
+                DEFAULT: '#374151',
+                '50': '#F9FAFB',
+                '100': '#F3F4F6',
+                '200': '#E5E7EB',
+                '300': '#D1D5DB',
+                '500': '#6B7280',
+                '600': '#4B5563',
+                '700': '#374151',
+                '800': '#1F2937',
+              }
+            },
+            keyframes: {
+              'fade-in': {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+            },
+            animation: {
+              'fade-in': 'fade-in 0.5s ease-out forwards',
+            },
+          },
+        },
+      }
+    </script>
+  <!-- Importmap for ES modules. This allows using bare module specifiers like "@google/genai" in JavaScript. -->
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.13.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-transparent font-sans text-gray">
+    <!-- Header Section -->
+    <header class="bg-purple text-white shadow-md">
+      <div class="container mx-auto px-4 py-4">
+        <h1 class="text-3xl font-bold tracking-tight">Founder OS</h1>
+        <p class="text-sm text-light-purple opacity-90">Your AI-Powered Startup Co-Pilot</p>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto px-4 py-8 md:py-12">
+      <div class="max-w-7xl mx-auto">
+        <!-- Input Form Card -->
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-gray-200">
+          <h2 class="text-2xl md:text-3xl font-bold text-center text-gray">Startup Requirements Guide</h2>
+          <p class="text-center text-gray-500 mt-2 mb-6">
+            Enter your business type and zip code to get a customized dashboard of curated recommendations, links, and articles.
+          </p>
+          <form id="requirements-form" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="businessType" class="block text-sm font-medium text-gray-700 mb-1">Business Type</label>
+                <input
+                  type="text"
+                  id="businessType"
+                  placeholder="e.g., Coffee Shop, AI SaaS"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-purple focus:border-purple transition"
+                  required
+                />
+              </div>
+              <div>
+                <label for="zipCode" class="block text-sm font-medium text-gray-700 mb-1">Zip Code</label>
+                <input
+                  type="text"
+                  id="zipCode"
+                  placeholder="e.g., 90210"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-purple focus:border-purple transition"
+                  required
+                  pattern="\d{5}"
+                  title="Enter a 5-digit zip code"
+                />
+              </div>
+            </div>
+            <!-- Submit Button with dual state for default and loading -->
+            <button
+              type="submit"
+              id="submit-button"
+              class="w-full flex justify-center items-center gap-2 bg-purple text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple disabled:bg-purple-300 disabled:cursor-not-allowed transition-colors"
+            >
+              <!-- Default button content -->
+              <span id="button-content" class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                </svg>
+                Generate Dashboard
+              </span>
+              <!-- Loading indicator shown during API call -->
+              <span id="button-loading" class="hidden flex items-center gap-2">
+                 <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Building Your OS...
+              </span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Dynamic Output Section -->
+        <div id="output-container" class="mt-10">
+          <!-- Error Message Container -->
+          <div id="error-container" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative animate-fade-in" role="alert">
+            <strong class="font-bold">Error: </strong>
+            <span id="error-message" class="block sm:inline"></span>
+          </div>
+          
+          <!-- Results Container (for the unified dashboard) -->
+          <div id="results-container"></div>
+          
+          <!-- Initial State Prompt Container (visible on page load) -->
+          <div id="initial-state-container" class="text-center py-16 px-6 bg-white rounded-2xl shadow-lg border border-gray-200 mt-8">
+            <div class="flex justify-center mb-4">
+              <div class="p-3 bg-light-purple rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-purple" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2Zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8Z" /><path d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4Z" />
+                </svg>
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-gray">Build Your Founder Dashboard</h3>
+            <p class="mt-2 text-gray-600">Your curated startup playbook is just a click away.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Section with Disclaimer -->
+    <footer class="mt-16 py-8 px-4">
+      <div class="container mx-auto text-center text-gray-500">
+        <div class="mb-4 text-xs max-w-3xl mx-auto">
+          <h4 class="font-bold mb-1 text-gray-600">Disclaimer</h4>
+          <p>
+            This tool is for informational and educational purposes only. The information provided is not a substitute for professional financial or legal advice. Always consult with a qualified professional before making any financial decisions or taking legal action.
+          </p>
+        </div>
+        <div class="flex justify-center items-center gap-4 mb-4">
+          <a href="./markdown/client-facing-guide.md" target="_blank" class="text-sm text-purple hover:underline font-semibold">View User Guide</a>
+          <span class="text-gray-300">|</span>
+          <a href="./markdown/deployment-guide-wordpress.md" target="_blank" class="text-sm text-purple hover:underline font-semibold">View Deployment Guide</a>
+        </div>
+        <p class="text-sm font-semibold text-gray-600">Powered by Maxwell Risk Group</p>
+      </div>
+    </footer>
+    
+    <!-- Main JavaScript file for application logic -->
+    <script type="module" src="./index.js"></script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
